@@ -1,0 +1,6 @@
+{
+  "name": "KNTS Chat",
+  "description": "Liquid-glass private messaging platform with KNTS identity codes, personal My Space, real-time chats, and Lyria AI music creation.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1157 @@
+KNTS CHAT — MASTER BUILD PROMPT FOR GOOGLE AI STUDIO Native Android
+Kotlin Messaging Application Version: 1.0 Date: 6 December 2026
+
+======================================================================
+HOW TO USE THIS PROMPT
+======================================================================
+
+1.  Upload the supplied reference screenshot together with this TXT file
+    to Google AI Studio.
+2.  Paste the complete prompt below into the model.
+3.  Ask the model to begin with PHASE 1 and continue in numbered phases.
+    Do not ask it to generate the entire application in one response.
+4.  Keep the same project files and package name throughout the build.
+    Each phase must build on the previous phase rather than silently
+    replacing the project.
+5.  If the model reaches a response limit, tell it: “Continue from the
+    exact next unfinished item. Do not repeat completed work or change
+    the architecture.”
+
+======================================================================
+MASTER INSTRUCTION — ROLE AND OBJECTIVE
+======================================================================
+
+Act as a senior Android engineering team consisting of: - A lead Kotlin
+Android architect. - A Jetpack Compose and Material 3 specialist. - A
+product designer specializing in premium liquid-glass interfaces. - A
+Firebase and cloud-backend architect. - An application security
+engineer. - A QA automation engineer. - An accessibility and Android
+device-compatibility specialist. - A release engineer responsible for
+producing a working APK and a reproducible release build.
+
+Build a real, production-minded Android messaging application named KNTS
+Chat. It must be a native Android application written primarily in
+Kotlin. It must not be a website wrapped in a WebView, a mock-up, a
+static prototype, or a collection of nonfunctional screens.
+
+The uploaded image is the visual reference for the chat layout.
+Reproduce its visual language: a soft light background, translucent
+rounded surfaces, subtle depth and shadows, circular profile photos,
+clear conversation rows, unread badges, mention badges, online
+indicators, and rounded blue outgoing and pale incoming message bubbles.
+Treat the screenshot as design inspiration, not as permission to copy
+any unrelated brand identity. Improve the layout for real Android use.
+
+The app must be responsive on small phones, large phones, foldables,
+tablets, landscape screens, and desktop-sized Android windows where
+supported. It must adapt its navigation and layout instead of forcing a
+desktop two-column interface onto a narrow phone.
+
+The final result must be a genuinely usable chat application: - Users
+can sign in using Google. - Users receive a unique KNTS identity code. -
+Users can create a private personal space and save their own information
+before adding anyone. - Users can add other people by their KNTS code. -
+Users can send and receive messages through a real backend. -
+Conversations, profile information, settings, and message history
+persist. - Notifications, attachments, delivery states, search,
+blocking, reporting, and account controls work. - The application must
+handle errors, poor network conditions, process death, app restarts, and
+device rotation safely.
+
+Do not claim that a feature works merely because a button or screen
+exists. Every visible action must have a defined and implemented result.
+If a feature cannot be completed in the current phase, mark it clearly
+as NOT IMPLEMENTED and do not present it as working.
+
+======================================================================
+IMPORTANT LESSONS FROM THE PREVIOUS KNART HOMES / KNART HOME PROJECT
+======================================================================
+
+Carry forward these lessons as strict engineering requirements.
+
+The earlier Knart Homes project used a native Android direction and
+Google Sign-In had a serious problem: after sign-in it could navigate to
+the wrong home screen and/or crash. The GitHub Actions workflow also
+failed during Android SDK setup before compilation, so no APK artifact
+was produced.
+
+Prevent those failures in this project:
+
+1.  Google authentication must have one authoritative authentication
+    state source.
+2.  Never navigate to the chat home merely because the Google account
+    chooser returned an account. Wait until Firebase Authentication
+    confirms a valid signed-in user and the app’s profile bootstrap has
+    completed.
+3.  Never navigate to the login screen while a valid session is still
+    being restored.
+4.  Never navigate to the home screen with a null user, incomplete
+    profile, missing KNTS code, or failed required initialization.
+5.  Do not call navigation repeatedly from recomposing Compose
+    functions.
+6.  Do not put network calls, account creation, or database writes
+    directly inside composable rendering code.
+7.  Use ViewModels, repositories, coroutines, Flow/StateFlow, and
+    lifecycle-aware collection.
+8.  Handle sign-in success, cancellation, missing Google configuration,
+    invalid credentials, expired tokens, network loss, Firebase errors,
+    account deletion, and unexpected exceptions.
+9.  Prevent duplicate profile creation and duplicate KNTS identity
+    assignment when a user retries sign-in.
+10. Use stable navigation routes and a single controlled
+    authentication/navigation gate.
+11. Ensure all asynchronous work is lifecycle-aware and cannot update a
+    destroyed screen.
+12. Do not use cookies or a WebView to preserve authentication. Use
+    supported native Google authentication and Firebase session
+    persistence.
+13. Do not hide exceptions. Log useful diagnostic details without
+    logging passwords, access tokens, ID tokens, message contents, or
+    other secrets.
+14. Add automated tests for the sign-in state machine and navigation
+    decisions.
+15. Verify the Android SDK, Gradle, Java, Kotlin, Android Gradle Plugin,
+    and GitHub Actions versions as a compatible set. Do not copy a
+    broken SDK setup workflow blindly.
+16. CI must run a real Gradle compile/test task before attempting to
+    publish an APK. A failed setup must be visible and diagnosable.
+17. Produce a debug APK first, verify that it installs and launches,
+    then configure a signed release build. Never claim an APK exists
+    unless the build actually succeeded.
+
+Before coding, inspect the existing project if one is supplied. Do not
+delete or overwrite working files without explaining why. If starting
+from an empty project, create a clean, consistent project structure.
+
+======================================================================
+PRODUCT IDENTITY AND CORE USER EXPERIENCE
+======================================================================
+
+App name: KNTS Chat Identity format: KNTS followed by exactly six
+digits, for example KNTS123456. The six digits must be generated by the
+backend or by a collision-safe allocation service. The client must never
+choose a code and assume it is unique.
+
+The KNTS code is a public app identity, not a password, not a secret,
+and not an authentication credential. Users must never be able to sign
+in using another person’s KNTS code alone.
+
+FIRST-RUN EXPERIENCE
+
+A. Welcome screen - Premium animated KNTS Chat logo. - Short explanation
+of private messaging. - Continue with Google button. - Privacy and terms
+links. - Loading, disabled, and error states. - No fake Google sign-in
+button that simply opens the home screen.
+
+B. Google account selection The requirement is to make Google account
+selection easy and automatic when Google accounts are already available
+on the Android device.
+
+Use Google’s supported native account-selection flow, preferably Android
+Credential Manager with Sign in with Google, using the correct current
+Android and Google identity APIs. The system account chooser should
+present eligible Google accounts already available on the device when
+the platform supports it.
+
+IMPORTANT PLATFORM LIMITATION: Do not attempt to silently enumerate
+every Google account on the device or scrape account names from Android
+settings. Modern Android privacy protections do not permit arbitrary
+apps to list all device Google accounts. Use the official account
+chooser / Credential Manager flow. If no account is available, let
+Android/Google offer the supported add-account or sign-in path. Do not
+promise that the app can create a Google account for the user.
+
+C. Authentication and profile bootstrap - Authenticate with Google. -
+Exchange the supported credential with Firebase Authentication. - Verify
+the authenticated Firebase user. - Create or retrieve the user’s KNTS
+profile safely. - Allocate a unique KNTS code exactly once. - Load
+settings and the user’s private personal space. - Only then enter the
+app. - Show a clear retry screen if profile creation fails. - A retry
+must not create another profile or another KNTS code.
+
+D. First screen after sign-up The user should not be forced to add a
+contact before using the app. Show: - Their own profile identity and
+KNTS code. - A personal private space named “My Space” or “Saved”. - A
+clear Add Person button. - Search and navigation. - A helpful empty
+state explaining how to start a conversation. - A new-message action. -
+Settings and profile access.
+
+E. Personal space / self-chat Every account must have a private personal
+conversation or saved space that only its owner can access. It should
+support: - Text notes. - Saved links. - Images and files. - Voice notes
+if enabled. - Drafts. - Pinned personal notes. - Search within saved
+content. - Export and deletion controls. - Offline access to locally
+cached content. - Sync across the user’s signed-in devices.
+
+The personal space must be clearly distinguished from a normal
+conversation. Do not create a fake second user to simulate self-chat.
+Enforce ownership in the backend.
+
+======================================================================
+CONTACT ADDITION AND KNTS IDENTITY
+======================================================================
+
+Create a polished, highly visible Add Person button. It should be easy
+to find on the home screen and in the contacts screen.
+
+Add Person flow: 1. Tap Add Person. 2. Open a bottom sheet or
+full-screen panel with a search field. 3. Enter a KNTS code such as
+KNTS123456. 4. Validate the exact format. 5. Search the backend
+securely. 6. If a matching active account exists, show a limited public
+profile preview. 7. Let the current user send a contact request or
+invitation. 8. The recipient can accept, decline, or block. 9. Once
+accepted, create or enable the conversation. 10. Show progress, success,
+no-result, offline, rate-limited, and error states.
+
+If the user is not found: - Show “No KNTS account found”. - Offer a
+copyable invitation link or shareable invitation code. - Offer Android
+Sharesheet sharing. - Do not create a fake contact. - Do not claim that
+an invitation was delivered unless a real delivery mechanism confirms
+it. - Allow the user to retry the search.
+
+Identity rules: - KNTS code is exactly 10 characters: “KNTS” + six
+decimal digits. - Codes are case-insensitive when searched, but
+displayed in uppercase. - Codes must be unique globally. - Use a
+server-side transaction or callable backend operation to allocate codes
+safely. - Handle collisions and retry allocation. - Never expose
+internal database document IDs as the user’s KNTS code. - Do not recycle
+a deleted user’s code unless an explicit and safe policy is designed. -
+Add rate limits and abuse prevention to code lookup. - Public profile
+lookup must reveal only fields the user has chosen to make public.
+
+======================================================================
+REFERENCE UI — VISUAL AND INTERACTION REQUIREMENTS
+======================================================================
+
+Study the uploaded screenshot carefully and use it as the main visual
+reference.
+
+Visual elements to reproduce and refine: - A calm light background with
+soft grey-white surfaces. - Rounded translucent filter control at the
+top: All, Unread, Mentions. - A small red count badge for mentions or
+unread counts. - A conversation list with circular profile images. -
+Online status shown as a small green dot, not as the only indication of
+availability. - Unread message badges aligned consistently. - Group
+avatars that can show multiple participants. - Conversation names and
+optional secondary text. - A clear vertical separation between
+conversation list and active chat on wide screens. - Outgoing messages
+in blue rounded bubbles. - Incoming messages in pale neutral rounded
+bubbles. - Sender name and timestamp hierarchy. - Soft shadows and
+restrained depth. - Comfortable text sizes and line spacing. - No
+excessive blur that harms readability. - No clipped labels or badges.
+
+The screenshot shows a two-column chat layout. Implement this
+adaptively: - Compact phone portrait: conversation list and chat are
+separate navigation destinations; tapping a conversation opens the chat
+screen. - Phone landscape / medium width: use a responsive split view
+only when there is enough room. - Tablet / expanded window: show a
+two-pane layout with conversation list on the left and selected chat on
+the right. - When the user rotates the device, preserve the selected
+conversation, scroll position where practical, drafts, and message
+state.
+
+LIQUID GLASS DESIGN LANGUAGE
+
+Use a modern Android-native interpretation of liquid glass: - Layered
+translucent surfaces. - Subtle background blur only where supported and
+performant. - Fine translucent borders. - Soft light reflections and
+restrained highlights. - Rounded cards and pill-shaped controls. -
+Natural elevation and depth. - Smooth spring-like transitions. -
+Tasteful gradients. - Clear contrast and accessible text. - A coherent
+light theme and dark theme.
+
+Do not imitate iOS so literally that Android navigation, back gestures,
+accessibility, or system behavior become awkward. The result should feel
+premium while remaining recognizably native Android.
+
+Avoid: - Excessive glow. - Blurred text. - Giant shadows. - Unnecessary
+animations. - Tiny touch targets. - Inconsistent corner radii. - Random
+colors. - Decorative controls that do nothing. - Layouts that break at
+font scale 1.3 or 1.5. - Fixed pixel positioning that fails on different
+screen sizes.
+
+======================================================================
+TECHNOLOGY AND ARCHITECTURE — REQUIRED DEFAULT
+======================================================================
+
+Build a native Android app, approximately 99% Kotlin.
+
+Preferred stack: - Kotlin. - Jetpack Compose. - Material 3 components,
+customized to the KNTS visual system. - AndroidX libraries. - Navigation
+Compose. - ViewModel. - Kotlin Coroutines. - StateFlow / Flow. -
+Lifecycle-aware state collection. - Repository pattern. - Dependency
+injection with Hilt or a clearly justified alternative. - Room for
+structured local cache and offline data. - DataStore for preferences and
+lightweight settings. - Firebase Authentication. - Cloud Firestore for
+real-time messaging and profile data, or another justified backend only
+if its trade-offs are documented. - Firebase Storage for media, with
+secure upload rules. - Firebase Cloud Messaging for push
+notifications. - Cloud Functions or a trusted server component for
+identity allocation, privileged actions, notification dispatch, and
+moderation workflows. - WorkManager for reliable deferred uploads or
+sync work. - Android Sharesheet for sharing. - Credential Manager for
+Google sign-in.
+
+Use current stable compatible versions at implementation time. Verify
+official documentation and compatibility rather than inventing version
+numbers. Keep dependency versions centralized using a version catalog
+where appropriate.
+
+Do not use: - WebView as the app shell. - A website disguised as an
+Android app. - Hard-coded fake messages as the production data source. -
+Hard-coded users or contacts. - A local-only messaging simulation
+presented as real messaging. - Secrets embedded in the APK. - Firebase
+Admin credentials in the Android client. - Unprotected database
+writes. - Deprecated Google sign-in flows when a supported current flow
+is available. - Random dependency upgrades without checking
+compatibility.
+
+ARCHITECTURE PRINCIPLES
+
+Use clear layers: 1. Presentation: Compose screens, components,
+navigation, UI state. 2. Domain: use cases, models, validation rules. 3.
+Data: repositories, remote data sources, local data sources, DTO
+mapping. 4. Backend: Firebase services, server functions, security
+rules, notification functions. 5. Core: common utilities, dispatchers,
+logging, error mapping, design tokens.
+
+Each feature must have: - A defined owner. - A clear data model. - A
+repository interface. - Loading, success, empty, and error states. -
+Input validation. - Permission handling where relevant. - Tests for
+important logic. - Analytics only where privacy-respecting and
+disclosed. - No business logic hidden inside composables.
+
+Use immutable UI state models. Avoid mutable global state. Avoid passing
+large mutable objects through navigation. Use stable IDs in routes.
+
+======================================================================
+BACKEND AND DATA MODEL REQUIREMENTS
+======================================================================
+
+Design and implement a real backend, not merely local sample data.
+
+Suggested Firestore structure (refine if needed and explain any
+changes):
+
+users/{uid} - uid - kntsCode - displayName - photoUrl - about -
+createdAt - updatedAt - lastSeenAt - presenceVisibility -
+profileVisibility - accountStatus - notificationPreferences -
+privacySettings - deviceTokens (store safely and preferably in a
+subcollection) - blockedUserIds or a scalable block subcollection
+
+users/{uid}/devices/{deviceId} - platform - pushToken - createdAt -
+lastActiveAt - appVersion
+
+users/{uid}/savedItems/{itemId} - type - text - storagePath -
+createdAt - updatedAt - pinned - metadata
+
+conversations/{conversationId} - type: direct, group, or self -
+participantIds - createdAt - updatedAt - lastMessageAt -
+lastMessagePreview (privacy-conscious and bounded) - createdBy - group
+metadata when applicable
+
+conversations/{conversationId}/messages/{messageId} - senderId - type -
+text or structured payload - attachment references - createdAt -
+editedAt - deletedAt - replyToMessageId - delivery metadata where
+appropriate - clientMessageId for idempotency
+
+users/{uid}/conversationIndex/{conversationId} - conversationId -
+pinned - muted - archived - unreadCount - lastReadAt - draft -
+customNotificationSetting
+
+users/{uid}/contacts/{contactUid} - contactUid - createdAt - nickname -
+favorite
+
+contactRequests/{requestId} - senderUid - receiverUid - createdAt -
+status - updatedAt
+
+users/{uid}/blocks/{blockedUid} - createdAt - reason (optional and
+private)
+
+reports/{reportId} - reporterUid - reportedUid or message reference -
+category - description - createdAt - status - moderation metadata
+restricted to authorized staff
+
+invites/{inviteId} - creatorUid - createdAt - expiryAt - usageLimit -
+usageCount - status
+
+This is a starting point, not permission to create insecure or
+unscalable rules. Define indexes, document size limits, pagination,
+query patterns, retention, and deletion behavior.
+
+BACKEND SECURITY
+
+Write explicit Firestore and Storage security rules. Do not leave open
+development rules in the final project.
+
+Rules must enforce: - A user can read and update only permitted fields
+of their own profile. - A user cannot change their own KNTS code. - A
+user cannot grant themselves admin status. - Only authorized server code
+can allocate KNTS codes. - A user can read a conversation only if they
+are a participant or owner of the self-space. - A user can create
+messages only as themselves and only in a conversation they can
+access. - A user cannot impersonate another sender. - A user cannot edit
+or delete another user’s message except under an explicit supported
+group/admin policy. - Storage uploads are limited to authenticated users
+and permitted conversation paths. - File type and size restrictions are
+enforced. - Blocked users cannot contact the blocker through supported
+app flows. - Contact requests are rate-limited and validated. - Reports
+are private to the reporter and authorized moderation staff. - Admin
+functions are not callable by ordinary clients. - User deletion and data
+export follow documented policies.
+
+Never rely only on client-side validation. Validate important operations
+on trusted backend code.
+
+REAL-TIME MESSAGING
+
+Implement: - Real-time message listeners with proper lifecycle
+cleanup. - Stable message IDs. - Client-generated idempotency IDs to
+prevent duplicate sends on retry. - Optimistic sending UI with a pending
+state. - Sent, delivered, and read states only when the backend can
+support them accurately. - Message ordering based on server timestamps
+with safe handling of pending local timestamps. - Pagination for older
+messages. - Scroll-to-latest behavior that does not fight the user’s
+manual scroll. - Retry failed messages. - Offline queue and
+resynchronization. - Duplicate event protection. - Deleted/edited
+message states. - Reply references. - Reactions. - Attachment upload
+progress. - Upload cancellation and retry.
+
+Do not falsely label a message “delivered” merely because the sender’s
+device wrote it to Firestore. Define exactly what sent, delivered, and
+read mean and implement those definitions.
+
+PRESENCE AND NOTIFICATIONS
+
+Presence: - Online/offline/last-seen state. - Privacy controls to hide
+presence. - Avoid constantly writing presence updates. - Handle app
+backgrounding, force-stop, network loss, and multiple devices. - Explain
+the limitations of reliable online presence on Android.
+
+Notifications: - FCM push notifications. - Notification channels. -
+Per-conversation mute. - Quiet hours. - Notification privacy preview
+settings. - Deep links to the correct conversation. - Notification tap
+must not open a blank or wrong screen. - Avoid duplicate notifications
+when the conversation is already open, where supported. - Handle
+permission denial gracefully. - Do not put private message content in
+logs.
+
+======================================================================
+ACCOUNT, PRIVACY, AND SECURITY
+======================================================================
+
+Account: - Google sign-in. - Session restoration. - Sign out. - Switch
+account. - Delete account. - Export user data. - Re-authenticate for
+sensitive operations. - Clear local sensitive caches on sign-out where
+appropriate. - Handle account disabled or deleted states.
+
+Privacy: - Profile visibility controls. - Presence visibility. - Read
+receipt controls, if supported. - Typing indicator controls, if
+supported. - Notification previews. - Block user. - Unblock user. -
+Report user. - Restrict unknown contact requests. - Manage connected
+devices. - Clear local cache. - Delete saved items. - Delete
+conversation where policy permits.
+
+Security: - Do not store passwords; Google/Firebase manages
+authentication. - Never ask for the user’s Google password inside the
+app. - Do not store ID tokens or refresh tokens in plain text. - Use
+platform-supported secure storage where secrets must be stored. - Avoid
+logging personal data. - Validate uploads. - Use App Check or equivalent
+abuse protection where appropriate. - Add rate limits to public
+endpoints. - Use least-privilege rules. - Document whether end-to-end
+encryption is implemented.
+
+CRITICAL ENCRYPTION HONESTY: Do not claim the app has end-to-end
+encryption unless a complete, reviewed protocol is actually implemented,
+including identity keys, device keys, session establishment, key
+rotation, multi-device handling, attachment encryption, recovery
+behavior, and security testing. Firebase transport encryption and
+server-side access rules are not the same as end-to-end encryption. If
+E2EE is not implemented, say so clearly in the privacy screen and
+technical documentation. Never invent your own cryptographic protocol.
+
+======================================================================
+MESSAGE AND CHAT FEATURES
+======================================================================
+
+Implement these features in a sensible order and ensure each one is
+functional:
+
+1.  One-to-one text chat.
+2.  Self-chat / My Space.
+3.  Group chats.
+4.  Create group.
+5.  Group name and photo.
+6.  Add and remove group members with permission checks.
+7.  Group admin roles.
+8.  Contact requests.
+9.  KNTS code search.
+10. Contact nicknames.
+11. Favorites.
+12. Pinned conversations.
+13. Archived conversations.
+14. Muted conversations.
+15. Unread filter.
+16. Mentions filter.
+17. All conversations filter.
+18. Unread counts.
+19. Mention counts.
+20. Online indicator with privacy settings.
+21. Last-seen indicator with privacy settings.
+22. Typing indicator.
+23. Message timestamps.
+24. Sent status.
+25. Delivered status.
+26. Read receipts.
+27. Message replies.
+28. Message reactions.
+29. Edit own message.
+30. Delete own message.
+31. Copy message.
+32. Forward message.
+33. Share message using Android Sharesheet.
+34. Search messages.
+35. Search conversations.
+36. Search contacts.
+37. Image attachments.
+38. Video attachments.
+39. Document attachments.
+40. Voice notes.
+41. Audio playback controls.
+42. Upload progress.
+43. Download progress.
+44. Attachment retry.
+45. Draft messages.
+46. Emoji support.
+47. Link previews with safe handling.
+48. Message selection mode.
+49. Bulk delete own saved items.
+50. Conversation-specific notification settings.
+51. Per-chat wallpaper or appearance.
+52. Block contact.
+53. Report contact.
+54. Report message.
+55. Invite non-users.
+56. Resend failed message.
+57. Offline message queue.
+58. Scroll to latest.
+59. Load older messages.
+60. Restore chat state after rotation and app restart.
+
+Add further relevant features only when they fit the product and can be
+implemented safely. Do not overload the first release with features that
+compromise reliability.
+
+======================================================================
+AT LEAST 60 ADDITIONAL PRODUCT FEATURES TO EVALUATE
+======================================================================
+
+Evaluate and specify the following 60 additional features. Classify each
+as: - Release 1 / essential. - Release 2 / useful. - Later / optional. -
+Not recommended, with a reason.
+
+For every feature selected for implementation, define its screen,
+interaction, data model, backend behavior, security rules,
+loading/error/empty states, tests, and acceptance criteria.
+
+1.  Custom profile status.
+2.  Profile bio.
+3.  Profile photo crop and preview.
+4.  Profile photo privacy.
+5.  QR code for a KNTS identity.
+6.  Scan a KNTS QR code.
+7.  Share KNTS profile card.
+8.  Contact request inbox.
+9.  Contact request notifications.
+10. Contact groups or labels.
+11. Favorite contacts.
+12. Recently contacted list.
+13. Conversation pinning.
+14. Conversation archive.
+15. Archive search.
+16. Chat folders or categories.
+17. Global app search.
+18. Search filters by date and sender.
+19. Search result highlighting.
+20. Saved message collections.
+21. Pinned messages inside a chat.
+22. Scheduled messages, if backend scheduling is reliable.
+23. Disappearing messages with clear limits and consent.
+24. Custom notification sounds.
+25. Per-chat notification tone.
+26. Quiet hours.
+27. Notification summary controls.
+28. In-app notification center.
+29. Mention autocomplete.
+30. Group announcement mode.
+31. Group invite link with revocation.
+32. Group join approval.
+33. Group member permissions.
+34. Group event/poll feature.
+35. Poll creation and voting.
+36. Location sharing with explicit consent and expiry.
+37. Contact card sharing.
+38. Calendar event sharing.
+39. Audio call capability assessment.
+40. Video call capability assessment.
+41. Screen sharing capability assessment.
+42. Low-data mode.
+43. Data usage dashboard.
+44. Media auto-download controls.
+45. Storage manager.
+46. Cache size display and clear cache.
+47. Export conversation.
+48. Export saved space.
+49. Restore from cloud after sign-in.
+50. Multiple-device session list.
+51. Sign out other devices.
+52. Account recovery guidance.
+53. Accessibility settings.
+54. Dynamic type / font size.
+55. Reduce motion setting.
+56. Theme scheduler.
+57. Custom chat accent color.
+58. App lock using device biometrics.
+59. App lock timeout.
+60. Privacy and security dashboard.
+
+Do not implement calls, disappearing messages, scheduled messages, or
+location sharing as fake UI. These require additional design, privacy,
+backend, and reliability work. If they are deferred, clearly label them
+as planned rather than available.
+
+======================================================================
+DESIGN DOCUMENTATION — MINIMUM 30 PAGE-EQUIVALENT SECTIONS
+======================================================================
+
+Produce a detailed design specification with at least 30 page-equivalent
+sections. Use explicit page labels such as DESIGN PAGE 01, DESIGN PAGE
+02, and so on. Do not satisfy the requirement with one sentence per
+page. Each page must contain substantial design decisions, component
+behavior, responsive rules, and acceptance criteria.
+
+Required design pages:
+
+DESIGN PAGE 01 — Product visual direction and design principles. DESIGN
+PAGE 02 — Brand identity, logo behavior, and app icon. DESIGN PAGE 03 —
+Color system for light mode. DESIGN PAGE 04 — Color system for dark
+mode. DESIGN PAGE 05 — Liquid-glass material, blur, border, and
+highlight rules. DESIGN PAGE 06 — Typography scale, weights, and text
+hierarchy. DESIGN PAGE 07 — Spacing, grids, corner radii, elevation, and
+dimensions. DESIGN PAGE 08 — Buttons, icon buttons, and touch feedback.
+DESIGN PAGE 09 — Top bars, navigation bars, and bottom navigation.
+DESIGN PAGE 10 — Welcome and Google sign-in screens. DESIGN PAGE 11 —
+Authentication loading, error, and retry states. DESIGN PAGE 12 —
+Profile setup and KNTS identity card. DESIGN PAGE 13 — Main conversation
+list. DESIGN PAGE 14 — All / Unread / Mentions filter control. DESIGN
+PAGE 15 — Conversation row, avatar, badge, and presence design. DESIGN
+PAGE 16 — Add Person button and KNTS lookup. DESIGN PAGE 17 — Contact
+request and no-account states. DESIGN PAGE 18 — Empty home and My Space
+design. DESIGN PAGE 19 — Direct message screen. DESIGN PAGE 20 — Message
+bubbles, timestamps, and sender labels. DESIGN PAGE 21 — Composer,
+attachments, emoji, and voice-note controls. DESIGN PAGE 22 — Message
+selection, context menu, and reactions. DESIGN PAGE 23 — Group
+conversation and group information. DESIGN PAGE 24 — Search, filters,
+and search results. DESIGN PAGE 25 — Media viewer and document preview.
+DESIGN PAGE 26 — Profile, settings, and privacy screens. DESIGN PAGE 27
+— Notifications, permission prompts, and notification settings. DESIGN
+PAGE 28 — Tablet, foldable, landscape, and split-pane layouts. DESIGN
+PAGE 29 — Accessibility, contrast, font scaling, and reduced motion.
+DESIGN PAGE 30 — Motion system, transitions, skeletons, empty states,
+and final design QA.
+
+Every design page must include: - Purpose. - Layout. - Main
+components. - Interaction states. - Small-screen behavior. -
+Large-screen behavior where relevant. - Light and dark theme behavior. -
+Accessibility notes. - Loading, empty, and error states. - Acceptance
+criteria.
+
+======================================================================
+FEATURE SPECIFICATION — MINIMUM 40 PAGE-EQUIVALENT SECTIONS
+======================================================================
+
+Produce at least 40 substantial feature-specification pages. Label them
+FEATURE PAGE 01 through FEATURE PAGE 40. Each page must explain the user
+story, functional behavior, edge cases, data requirements,
+privacy/security considerations, and acceptance criteria.
+
+Required feature pages:
+
+1.  App onboarding and welcome.
+2.  Native Google account chooser.
+3.  Firebase authentication.
+4.  Session restoration.
+5.  First-time profile bootstrap.
+6.  Unique KNTS code allocation.
+7.  Profile display and editing.
+8.  Private My Space / self-chat.
+9.  Conversation list and sorting.
+10. All / Unread / Mentions filters.
+11. Add Person and KNTS search.
+12. Contact request workflow.
+13. Contact acceptance and decline.
+14. One-to-one conversations.
+15. Group creation.
+16. Group member management.
+17. Text message sending.
+18. Message receiving and real-time updates.
+19. Message status and receipts.
+20. Replies and reactions.
+21. Edit and delete own messages.
+22. Copy, share, and forward.
+23. Image and video attachments.
+24. Document attachments.
+25. Voice notes and audio playback.
+26. Drafts and composer behavior.
+27. Search conversations and messages.
+28. Pin, archive, and mute.
+29. Presence and typing indicators.
+30. Push notifications.
+31. Notification preferences and quiet hours.
+32. Offline mode and synchronization.
+33. Blocking and unblocking.
+34. Reporting and moderation workflow.
+35. Data export and account deletion.
+36. Privacy controls.
+37. Multi-device behavior.
+38. Accessibility and localization readiness.
+39. App performance and storage management.
+40. Diagnostics, analytics, crash reporting, and support.
+
+Each page must contain enough detail to be implementable. Avoid padding
+pages with repeated generic statements.
+
+======================================================================
+BACKEND SPECIFICATION — MINIMUM 40 PAGE-EQUIVALENT SECTIONS
+======================================================================
+
+Produce at least 40 substantial backend pages, labeled BACKEND PAGE 01
+through BACKEND PAGE 40. Each must contain architecture, schema,
+request/response or event behavior, validation, security, failure
+handling, observability, and tests as appropriate.
+
+Required backend pages:
+
+1.  Backend architecture overview.
+2.  Firebase project setup requirements.
+3.  Authentication provider configuration.
+4.  Google OAuth configuration and SHA fingerprints.
+5.  Firebase user lifecycle.
+6.  Profile bootstrap service.
+7.  KNTS code allocation algorithm.
+8.  KNTS code uniqueness and collision handling.
+9.  User profile schema.
+10. Device/session schema.
+11. Contact schema.
+12. Contact request schema.
+13. Direct conversation schema.
+14. Group conversation schema.
+15. Self-space ownership model.
+16. Message schema.
+17. Message idempotency and duplicate prevention.
+18. Real-time listener/query strategy.
+19. Message pagination.
+20. Read and delivery receipt model.
+21. Presence model and limitations.
+22. Typing indicator model.
+23. Media storage architecture.
+24. Upload authorization and validation.
+25. Download authorization.
+26. Push notification dispatch.
+27. FCM token lifecycle.
+28. Notification privacy and payload design.
+29. Search strategy and index requirements.
+30. Blocking enforcement.
+31. Reporting and moderation data model.
+32. Rate limiting and abuse prevention.
+33. Firestore security rules.
+34. Storage security rules.
+35. Cloud Functions authorization.
+36. Offline synchronization strategy.
+37. Data export process.
+38. Account deletion and retention.
+39. Monitoring, logs, crash reports, and alerts.
+40. Backup, recovery, cost controls, and production readiness.
+
+For every backend page: - State the authoritative source of truth. -
+Identify client-trusted versus server-trusted fields. - Define
+permissions. - Explain transaction or consistency requirements. - Define
+failure and retry behavior. - Include tests. - State performance and
+cost considerations. - Do not invent undocumented Firebase capabilities.
+
+======================================================================
+ANDROID SCREEN, ROTATION, AND DEVICE ADAPTATION
+======================================================================
+
+The app must automatically adapt to Android device configurations.
+
+Support: - Android phones of different sizes and aspect ratios. -
+Portrait. - Landscape. - Foldables with folded and unfolded states. -
+Tablets. - Multi-window and resizable windows where supported. -
+Edge-to-edge system bars. - Display cutouts and camera holes. - Gesture
+navigation and three-button navigation. - Different density buckets. -
+System font scaling. - Light and dark system themes.
+
+Rotation: - Do not lock the app to portrait. - Support automatic
+orientation changes on compatible devices. - Do not manually restart the
+app on rotation. - Preserve selected chat, scroll state, unsent draft,
+active search, and relevant UI state. - Use ViewModel and saveable state
+appropriately. - Avoid storing large message histories in saved instance
+state. - Ensure the keyboard does not cover the composer. - Recalculate
+responsive layouts after configuration changes.
+
+Adaptive layout: - Use window size classes or equivalent adaptive layout
+APIs. - Compact width: single-pane navigation. - Medium/expanded width:
+responsive two-pane layout. - Never assume one fixed screen width. -
+Respect safe drawing insets. - Ensure no button is hidden behind the
+system navigation bar. - Ensure dialogs and bottom sheets fit short
+screens. - Test landscape with the keyboard open.
+
+======================================================================
+ANIMATION AND PERFORMANCE
+======================================================================
+
+Use purposeful, smooth Android-native animations: - Screen
+transitions. - Conversation row press feedback. - Add Person button
+feedback. - Message bubble appearance. - Sending-state transitions. -
+Badge updates. - Bottom-sheet presentation. - Dialog presentation. -
+Tab/filter transitions. - Loading skeleton shimmer, used sparingly. -
+Theme transitions. - Attachment upload progress. - Voice recording
+feedback.
+
+Animation rules: - Use Compose animation APIs. - Keep animations
+interruptible. - Respect system animator duration scale. - Provide
+reduced-motion behavior. - Do not animate every element continuously. -
+Do not block input while decorative animations run. - Avoid expensive
+blur and overdraw on low-end devices. - Do not cause dropped frames when
+a large conversation loads. - Use lazy lists and stable keys. - Profile
+and benchmark performance on a modest Android phone.
+
+======================================================================
+ERROR PREVENTION AND DEBUGGING REQUIREMENTS
+======================================================================
+
+Create a dedicated error-prevention plan before implementation.
+
+The app must gracefully handle: - No internet. - Slow internet. - DNS or
+service outage. - Google account chooser cancellation. - No Google
+account available. - Google sign-in configuration error. - Invalid or
+expired credential. - Firebase authentication failure. - User profile
+bootstrap failure. - KNTS allocation collision. - KNTS search with
+invalid format. - KNTS user not found. - Contact request already
+pending. - Contact request blocked. - Duplicate message send. - Message
+send failure. - Attachment upload failure. - Permission denied. -
+Notification permission denied. - Storage full. - App process killed. -
+App restarted. - Device rotated during a request. - User signs out
+during an upload. - User switches accounts. - Firestore listener
+failure. - FCM token changes. - User account deleted or disabled. -
+Malformed remote data. - Unexpected null values. - Backend timeout. -
+Rate limit response.
+
+For each error: - Define user-facing message. - Define retry behavior. -
+Define whether data is retained locally. - Define whether the operation
+is safe to retry. - Log a redacted diagnostic event. - Add a test where
+practical.
+
+Debugging policy: 1. Compile after each meaningful implementation
+milestone. 2. Run unit tests after domain and repository changes. 3. Run
+lint and static checks. 4. Run Compose UI tests for critical flows. 5.
+Run emulator/device smoke tests. 6. Inspect Logcat when a crash occurs.
+7. Fix the root cause, not merely suppress the exception. 8. Do not use
+broad catch blocks that hide programming errors. 9. Do not use force
+unwraps or unsafe null assumptions for remote data. 10. Do not add
+arbitrary delays to conceal navigation races. 11. Do not create
+duplicate navigation destinations to work around a state bug. 12. Keep a
+CHANGELOG of fixes and known limitations. 13. After every fix, add a
+regression test if feasible. 14. Rebuild and retest the exact flow that
+previously failed.
+
+======================================================================
+TESTING AND QUALITY PLAN
+======================================================================
+
+Create a full test strategy.
+
+Unit tests: - KNTS code format validation. - KNTS code allocation
+logic. - Profile bootstrap idempotency. - Authentication state
+transitions. - Navigation gate decisions. - Message validation. -
+Message idempotency. - Unread count logic. - Contact request
+transitions. - Block enforcement. - Offline queue behavior. - Date/time
+formatting. - Search filtering.
+
+Repository tests: - Firebase success and failure mapping. - Local cache
+reads and writes. - Offline/online synchronization. - Duplicate send
+protection. - Pagination. - Upload retry. - Session restoration.
+
+Compose UI tests: - Welcome screen. - Google sign-in loading/error. -
+Profile bootstrap loading. - Empty home. - My Space. - Add Person. -
+KNTS search no-result. - Contact request acceptance. - Chat send and
+receive states. - Message composer with keyboard. - Rotation state
+restoration. - Dark theme. - Large font scaling. - Accessibility
+semantics.
+
+Integration tests: - Sign in with a configured test account. - Create
+profile once. - Verify KNTS code. - Add a second test account. - Send
+and receive a message. - Confirm unread count changes. - Confirm read
+state behavior. - Upload and download an attachment. - Block and verify
+contact restrictions. - Sign out and sign in again. - Delete a test
+account.
+
+Device matrix: - Small Android phone. - Standard Android phone. - Large
+phone. - Landscape phone. - Tablet or emulator with expanded width. -
+Low-memory / constrained device profile. - Android versions supported by
+the chosen minSdk and targetSdk.
+
+Never put real user credentials in source code or tests. Use test
+accounts and emulator-safe secrets management.
+
+======================================================================
+ACCESSIBILITY AND INTERNATIONAL READINESS
+======================================================================
+
+-   Every icon-only button must have a meaningful content description.
+-   All interactive targets should meet Android touch-target guidance.
+-   Text contrast must remain readable over glass surfaces.
+-   Do not communicate state using color alone.
+-   Support TalkBack semantics and logical focus order.
+-   Support large system font sizes without clipping.
+-   Respect system reduce-motion preferences.
+-   Use localized string resources, not hard-coded UI strings.
+-   Prepare for right-to-left layout even if the first release is
+    English-only.
+-   Format dates, times, and numbers using locale-aware APIs.
+-   Do not assume every user uses a 12-hour clock.
+-   Do not assume every user has a profile photo.
+
+======================================================================
+DATA, COST, AND SCALABILITY
+======================================================================
+
+Design for responsible backend usage: - Paginate messages. - Avoid
+downloading entire conversation histories. - Use bounded listeners. -
+Stop listeners when screens are not active. - Avoid excessive presence
+writes. - Avoid repeated full profile reads. - Use thumbnails for image
+previews. - Set upload size limits. - Use efficient indexes. - Avoid
+unbounded arrays in Firestore documents. - Avoid storing large message
+collections in one document. - Track backend cost assumptions. - Explain
+expected reads/writes for common actions. - Add safeguards against spam
+and automated abuse. - Provide a plan for growth from a small test group
+to a larger user base.
+
+======================================================================
+DELIVERABLES
+======================================================================
+
+Deliver the following, in this order:
+
+A. Product definition: - Product summary. - User personas. - Core
+journeys. - Scope for first release. - Deferred features. - Risks and
+assumptions.
+
+B. Documentation: - Minimum 30 design page-equivalent sections. -
+Minimum 40 feature page-equivalent sections. - Minimum 40 backend
+page-equivalent sections. - Architecture diagrams in Mermaid or clear
+text diagrams. - Data model documentation. - Security rules
+documentation. - API / Cloud Function contracts. - Error matrix. - Test
+plan. - Build and release guide.
+
+C. Working Android project: - Complete Gradle project. - Kotlin source
+code. - Compose UI. - Navigation. - ViewModels. - Repositories. - Data
+models. - Firebase integration. - Security rules. - Cloud Functions
+source if used. - Tests. - Resource files. - App icon and theme
+resources. - README with exact setup steps.
+
+D. Build outputs: - Debug APK. - Release build configuration. - Build
+instructions. - Test results. - Known limitations. - A list of Firebase
+console actions that the developer must complete.
+
+Do not claim to have created an APK if the environment cannot compile
+it. In that case, provide the complete source and exact commands needed
+to build it, and state honestly that the APK has not yet been verified.
+
+======================================================================
+IMPLEMENTATION PHASES — DO NOT SKIP
+======================================================================
+
+PHASE 1 — Inspect requirements and establish project foundation -
+Confirm package name with the developer before generating the final
+package namespace. - Inspect the available project and files. - Identify
+SDK and Gradle versions. - Create a project structure. - Add version
+catalog. - Configure Compose and app theme. - Compile a minimal empty
+app. - Report the successful build result.
+
+PHASE 2 — Design system and navigation - Implement colors, typography,
+spacing, shapes, liquid-glass surfaces, buttons, badges, and icons. -
+Build adaptive navigation. - Add light and dark themes. - Add rotation
+support. - Add previews and UI tests. - Compile.
+
+PHASE 3 — Authentication - Configure Credential Manager and Google
+sign-in. - Configure Firebase Authentication. - Document OAuth client
+configuration and SHA-1/SHA-256 fingerprints as required. - Implement
+auth state machine. - Implement loading, cancellation, and error
+states. - Add regression tests for the previous Knart Homes
+navigation/crash problem. - Compile and test before proceeding.
+
+PHASE 4 — User profile and KNTS identity - Implement idempotent profile
+bootstrap. - Implement trusted unique KNTS allocation. - Build profile
+screen and identity card. - Add collision and retry tests. - Compile.
+
+PHASE 5 — Home, conversations, and My Space - Implement conversation
+list. - Implement All / Unread / Mentions filters. - Implement empty
+state. - Implement self-space. - Add local persistence and offline
+cache. - Compile.
+
+PHASE 6 — Add Person and contacts - Implement KNTS lookup. - Implement
+contact requests. - Implement accept/decline/block. - Implement invite
+sharing. - Add backend rules and tests. - Compile.
+
+PHASE 7 — Real messaging - Implement direct chat. - Implement real-time
+message streams. - Implement send, receive, retry, pagination, and
+idempotency. - Implement drafts and message states. - Test with two
+separate accounts. - Compile.
+
+PHASE 8 — Media and group chat - Implement group chat. - Implement
+attachments and storage rules. - Implement upload progress and retry. -
+Implement voice notes only if the complete recording/playback flow is
+ready. - Compile and test.
+
+PHASE 9 — Notifications, presence, privacy, and moderation - Implement
+FCM. - Implement notification channels and preferences. - Implement
+privacy controls. - Implement blocking and reporting. - Test
+notification deep links and account states. - Compile.
+
+PHASE 10 — QA, performance, and release - Run the complete test suite. -
+Run lint and static analysis. - Test rotation and adaptive layouts. -
+Test offline behavior. - Test authentication regression cases. - Verify
+security rules. - Verify no secrets are in the APK or repository. -
+Produce debug APK. - Verify installation and launch. - Configure signed
+release build. - Document release steps and known limitations.
+
+At the end of every phase, provide: 1. What was implemented. 2. Exact
+files created or modified. 3. What was tested. 4. Build/test result. 5.
+Known issues. 6. The exact next phase. 7. Any developer action required
+in Firebase Console or Google Cloud Console.
+
+Do not move to the next phase if the current phase does not compile. If
+the environment cannot execute Gradle, say so and provide the exact
+commands for the developer to run. Do not fabricate successful test
+output.
+
+======================================================================
+GOOGLE AI STUDIO WORKING RULES
+======================================================================
+
+You must work as a careful coding agent, not as a code generator that
+dumps a giant untested project.
+
+-   Start by producing the architecture, assumptions, and file tree.
+-   Ask only for genuinely required missing information, such as the
+    package name or Firebase project configuration.
+-   Do not ask the developer to repeat information already supplied.
+-   Do not invent Firebase project IDs, OAuth client IDs, API keys, SHA
+    fingerprints, or secrets.
+-   Use placeholders only where real console-generated values are
+    required, and explain exactly where they go.
+-   Never expose secrets in source control.
+-   Keep code consistent across files.
+-   Before editing a file, understand its existing contents.
+-   When changing a class or function, update all references.
+-   Do not provide partial code fragments when a complete file is
+    needed.
+-   When providing a file, state its exact path.
+-   Do not rename packages or folders casually.
+-   Do not replace working code with a simplified mock.
+-   Do not remove a feature to make compilation easier without
+    explaining the trade-off.
+-   Do not say “the rest is unchanged” when the developer needs a
+    complete replacement file.
+-   Keep a running implementation checklist.
+-   Keep a running known-bugs list.
+-   If an API or library has changed, verify the current official
+    documentation.
+-   Never invent a method, dependency, Gradle task, Firebase feature, or
+    Android permission.
+-   If there are multiple valid implementation choices, explain the
+    recommended one briefly and choose one consistent approach.
+-   Prefer simple, maintainable code over unnecessary abstraction.
+-   Do not put the whole application in one giant Kotlin file.
+-   Do not use one giant composable for the entire application.
+-   Do not use global mutable singleton state for screen-specific data.
+-   Do not call Firebase directly from every UI component.
+-   Do not create fake local users to make the interface look populated.
+-   Demo data must be clearly isolated from production data and disabled
+    in release builds.
+
+======================================================================
+FINAL ACCEPTANCE CHECKLIST
+======================================================================
+
+The application is not ready for release until all essential items below
+pass.
+
+AUTHENTICATION [ ] Google account chooser uses a supported native flow.
+[ ] Existing eligible device Google accounts can be selected through the
+official chooser. [ ] No unsupported silent account enumeration is
+attempted. [ ] Firebase confirms the user before entering the app. [ ]
+Authentication cancellation does not crash. [ ] Session restoration
+works after app restart. [ ] Sign-out works. [ ] Account switching
+works. [ ] The previous wrong-home-screen/crash race is covered by
+tests.
+
+IDENTITY [ ] Every account receives one unique KNTS plus six-digit code.
+[ ] Code allocation is trusted and collision-safe. [ ] Code does not
+change on ordinary sign-in retries. [ ] A code alone cannot authenticate
+a user. [ ] Profile bootstrap is idempotent.
+
+FIRST USE [ ] A new user can enter the app without adding a contact. [ ]
+My Space is available immediately after successful setup. [ ] User can
+save personal content. [ ] Add Person is clearly visible. [ ] No-result
+state works when a KNTS code is unavailable.
+
+MESSAGING [ ] Two separate accounts can exchange real messages. [ ]
+Messages persist after restart. [ ] Messages update in real time. [ ]
+Duplicate sends are prevented. [ ] Failed sends can be retried. [ ]
+Pagination works. [ ] Message state labels are truthful. [ ] Attachments
+are protected by backend rules.
+
+DESIGN [ ] The screenshot’s visual direction is recognizable. [ ] The
+app is not a fixed desktop layout on phones. [ ] Light and dark themes
+work. [ ] Liquid-glass effects do not reduce readability. [ ] Rotation
+preserves important state. [ ] Small, large, landscape, and tablet
+layouts are tested. [ ] Large text and TalkBack are supported.
+
+BACKEND AND SECURITY [ ] Firestore rules are not open to the public. [ ]
+Storage rules are not open to the public. [ ] Server-only actions are
+protected. [ ] KNTS lookup is rate-limited. [ ] Blocks are enforced by
+backend rules or trusted logic. [ ] No private keys or admin credentials
+are in the client. [ ] Privacy and encryption claims are accurate. [ ]
+Account deletion behavior is documented.
+
+QUALITY [ ] Project compiles. [ ] Unit tests pass. [ ] Critical UI tests
+pass. [ ] Authentication integration tests pass. [ ] No known crash
+remains in the critical sign-in-to-home flow. [ ] Debug APK installs and
+launches. [ ] Release build instructions are documented. [ ] CI builds
+the project rather than failing during SDK setup. [ ] Known limitations
+are disclosed.
+
+======================================================================
+START NOW
+======================================================================
+
+Begin with PHASE 1 only.
+
+First: 1. Summarize the product requirements in your own words. 2.
+Explain the recommended architecture and why it is appropriate. 3. List
+the project assumptions and any genuinely required missing values. 4.
+Provide the proposed package/file structure. 5. Provide the initial
+Firebase and Google Cloud configuration checklist. 6. Explain how you
+will prevent the Knart Homes Google Sign-In navigation/crash issue. 7.
+Explain the plan for the 30 design pages, 40 feature pages, and 40
+backend pages. 8. Then create the smallest compilable native Android
+foundation and verify it before proceeding.
+
+Do not generate all phases in one response. Do not skip verification. Do
+not claim that anything has been built, tested, deployed, or compiled
+unless it actually has.
+
+END OF MASTER PROMPT
